@@ -1,14 +1,14 @@
 ---
-name: cartoon-3d-short
-description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
+name: deepseek-animated-shorts
+description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Tailor made for DeepSeek V4.1 Flash 1214 (opencode-go/deepseek-v4.1-flash, 1M context, multimodal self-verification). Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the deepseek animated shorts skill" or "use the cartoon short skill".
 ---
 
-# Cartoon 3D story short (three.js + Remotion)
+# DeepSeek animated story short (three.js + Remotion)
 
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
 - Code: `src/videos/bridge/` of your Remotion project (composition `BridgeShort`, 1080x1920, 30 fps).
-- Script, voice and sound: `~/bridge-short/`.
-- Style research: `references/`.
+- Script, voice and sound for a new short: `shorts/<name>/` in your workspace (the bridge one lived at `~/bridge-short/`).
+- Style research: `references/` in this skill folder.
 
 The style reference is a channel studied privately (`references/`: STYLE_BIBLE.md, reports/*.md, frames/).
 - Those videos are private study material. Never upload, publish or send them.
@@ -22,13 +22,31 @@ User rules that apply:
 - Jokes are researched real facts.
 - Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
 - Final export 2K vertical: 1440x2560, `--scale 1.3333`.
-- Opus max verifies every check.
+- DeepSeek verifies every check itself: render stills, view them, score them, fix, re-render (see Model contract).
 - Save after every step.
 - "Just do it" once the script is approved.
 
+## Model contract (DeepSeek V4.1 Flash 1214)
+
+This skill is written for one model and one working style. Do not run it like a generic chatbot task.
+
+- **Model:** `deepseek-v4.1-flash` (OpenCode id `opencode-go/deepseek-v4.1-flash`). 1M token context, native image input, controllable reasoning effort 1 to 100. Recommended sampling from DeepSeek is temperature 1.0, top_p 0.95. Do not fight the precision with sampling: the numeric tables in this file are the precision source. Set `reasoningEffort` in the model settings instead.
+- **Reasoning effort by phase** (most of the gain is front loaded, 60 to 80 recovers most of max effort at under half the tokens):
+  - Topic, facts, script, shot plan: **70**.
+  - World, character and post tweaks (single file, clear target numbers): **50 to 60**.
+  - Visual audit and final look match: **80**.
+  - Final QA sweep before export, and any bug that survives two fix rounds: **100**.
+  - Plain lookups (file reads, greps): do not burn deep reasoning, just act.
+- **One agent, full loop.** You write code, render stills, view the stills yourself, score them against `references/reports/` and `references/frames/`, then fix. There is no separate verifier model and no handoff. Send yourself side-by-side sheets (1 to 3 images at a time) and write the verdict down as numbers before you touch code.
+- **Trust numbers over eyes.** DeepSeek visual judgement is strong but not frontier perfect, so every visual claim needs a measurement behind it: stills at fixed frames, side-by-sides with `templates/scripts/sbs_sheet.py`, and `templates/scripts/short_qa.py` on the final render (black, white, frozen, pop frames, loudness). If the sheet and the numbers disagree, believe the numbers and re-render.
+- **Context discipline (1M window, prefix cache).** Keep this file and the reports stable at the front of your working context. Append findings to notes files (`shorts/<name>/NOTES.md`, `out/<name>/REPORT.md`) instead of re-deriving them each turn. Do not delete or rewrite earlier conclusions to save space, that breaks prefix caching and the conclusions are cheap to keep. Suggest compaction only near real pressure (above roughly 80 percent used), never at an old 128K style threshold.
+- **Decompose, then act.** Preview first (list the files, read the headers), chunk big work into tracked steps, run independent reads, greps and renders in parallel in one turn, then synthesize. Mark steps done only after you have seen tool output that proves them.
+- **Verify before claiming.** After every edit: typecheck the touched project (`npx tsc --noEmit`, filtered to the project folder), re-render the affected stills, and view them. Never report a fix from memory of the code alone.
+
 ## Pipeline
+
 1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
-   - Write the facts with their source at the top of `SCRIPT.md`.
+   - Write the facts with their source at the top of `SCRIPT.md` (in `shorts/<name>/`).
 2. **Script** (~3.7 words/s, 55-70 s). Beat formula from the bridge short:
    - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
    - **Setting:** year, place, pride.
@@ -40,7 +58,7 @@ User rules that apply:
    - **Callback twist:** the ending.
    - Never describe on screen what the viewer already sees.
 3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
-   - Put them in the project folder, e.g. `~/bridge-short/voice/`.
+   - Put them in `shorts/<name>/voice/`.
    - Hand-fix the word timings. Everything is timed to words.json.
 4. **Shot plan** in `story.ts`: copy `templates/bridge/` (the final bridge source, same as `src/videos/bridge/` of your Remotion project) to `src/videos/<name>/`, register a new composition next to `BridgeShort` in `src/Root.tsx`, and rename it.
    - `SHOTS`: id, a/b frames, light day/golden, crowd mode, `tau` story time.
@@ -64,24 +82,24 @@ User rules that apply:
 7. **Post** (`Bridge.tsx` + `ink.ts` + `lensblur.ts` + `grade.ts`).
    - Composer order: ink → lens pre → lens main → bloom → NEUTRAL tone map → grade (MSAA 4).
    - Every pixel parameter scales with output height / 1920.
-8. **Sound** (`~/bridge-short/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py).
+8. **Sound** (`shorts/<name>/audio/`: timeline.py, sfx_gen.py, sfx.py, music.py, instruments.py, dsp.py, mix.py, all in `templates/audio/`).
    - Event table → synthesized SFX plus an original score ducked under the voice.
    - Output: mix.wav (48 kHz, exact length), stems and cues.md.
    - Lock the picture's time constants before the sound is made. Any later timing change means re-running the sound.
-9. **Look checks.** Run `node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`.
-   - Set `BRIDGE_ENTRY=src/sandboxes/<n>/index.tsx` to render a sandbox copy.
-   - Make side-by-sides against reference frames with `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
-   - Send them to an Opus max verifier: 1-3 images, a ≤200-word verdict.
+9. **Look checks.** Run `node templates/scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5` (copy the scripts into your Remotion project as `scripts/` first if you prefer local paths).
+   - Set `SHORT_ENTRY=src/sandboxes/<n>/index.tsx` (legacy alias `BRIDGE_ENTRY`) to render a sandbox copy.
+   - Make side-by-sides against reference frames with `python templates/scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
+   - View them yourself: 1-3 images, score each area /10, write a verdict of at most 200 words into `out/<name>/REPORT.md` before fixing anything.
 10. **Final render.**
     - `npx remotion render src/index.ts <Comp> out/<name>/video.mp4 --codec h264 --crf 16 --scale 1.3333`
     - Mux with `-map 0:v:0 -map 1:a:0` (Remotion writes a silent audio track).
-    - QA: `python scripts/short_qa.py final.mp4 out/<name>/qa shots.json` checks every frame for black, white, frozen and pop frames, plus loudness and sheets.
-    - Fix anything it finds, then run a deep Opus audit.
-11. **Deliver.** SendUserFile the final mp4, update memory, write notes.
+    - QA: `python templates/scripts/short_qa.py final.mp4 out/<name>/qa shots.json` checks every frame for black, white, frozen and pop frames, plus loudness and sheets. Generate `shots.json` with `templates/scripts/bridge_shots.py src/videos/<name>/story.ts out/<name>/shots.json`.
+    - Fix anything it finds, then run the deep audit at reasoning effort 100.
+11. **Deliver.** Hand the final mp4 to the user (path or file attachment, per your harness), update your notes file, and write the round scores in `out/<name>/REPORT.md`.
 
 ## Final look values (bridge after 4 verifier rounds; all in `templates/bridge/`)
 Start every new short from `templates/bridge/` (copy to `src/videos/<name>/`): the look lives in these values, the
-story lives in story.ts / build.ts layout / cast.ts roles. Opus max scores at the end: colour day 7, golden 5-6,
+story lives in story.ts / build.ts layout / cast.ts roles. DeepSeek audit scores at the end: colour day 7, golden 5-6,
 lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (from 5/3/4/5/4/7/4/6 at the start).
 - **Light presets** (`lights.ts`, sun camera-relative and frozen per shot):
   - day: az 75 / el 48, lit [1.58,1.5,1.33], shade [.30,.29,.36], lift [.05,.06,.11] (cool tint ONLY in shade), sky
@@ -128,30 +146,43 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
   - Blinks every 0.5-2.3 s, lasting 4 f.
 
 ## Look-match loop (how the bridge look was reached; reuse for any "make it look like X" pass)
-1. **Measure the reference first.** One analysis agent per topic (motion, depth, textures, characters, lighting, outlines, grade), each writing numbers, not adjectives, to `references/reports/<topic>.md`. Shared brief: `compare/CONTEXT.md`. Reports are the source of truth for every agent after.
-2. **Sandboxes, one owner per file.** Copy the project folder to `src/videos/<name>_{cam,world,mat,char,post}` with entries `src/sandboxes/<n>/index.tsx` (same `index.tsx` as main, only the import path changed). Ownership used for the bridge:
+
+One agent can run this alone. If your harness supports parallel subagents, the same ownership split works with one owner per file, and you merge their diffs yourself. Either way the numbers and the merge discipline below are what made it converge.
+
+1. **Measure the reference first.** One analysis pass per topic (motion, depth, textures, characters, lighting, outlines, grade), each writing numbers, not adjectives, to `references/reports/<topic>.md`. Shared brief: `references/reports/CONTEXT.md` (the original study brief; the reports it produced are the source of truth for every later pass). Reports are the source of truth for every pass after.
+2. **Sandboxes, one owner per file.** Copy the project folder to `src/videos/<name>_{cam,world,mat,char,post}` with entries `src/sandboxes/<n>/index.tsx` (same `index.tsx` as main, only the import path changed; see `templates/sandbox_index_example.tsx`). Ownership used for the bridge:
    - cam: story.ts (camera keys, cuts, kicks, DOF table, foreground props)
    - world: world.ts, lights.ts, shade.ts, grade.ts (sun, sky, fog, river, colour, grade)
    - mat: paint.ts, build.ts (painted textures, buildings, props)
    - char: toon.ts, cast.ts, cardshade.ts (character drawing, posing, card lighting, fx cards)
    - post: ink.ts, Bridge.tsx, lensblur.ts (outline pass, composer, lens blur, bloom)
-   Agents only edit their own files in their own sandbox and render stills with `BRIDGE_ENTRY=src/sandboxes/<n>/index.tsx node scripts/bridge-stills.mjs out/<name>/<n>/x_ <frames> 0.5`.
-3. **Merge** with `python scripts/bridge_merge.py [cam,world,mat,char,post]` (backs main up to `backup/bridge_<time>/`, copies owned files only). Then `npx tsc --noEmit` (filter to the project folder), then **re-sync every sandbox from main** (`cp -f src/videos/<name>/* src/videos/<name>_<n>/`) before the next round.
-4. **Verify** with a fresh Opus max agent: side-by-side sheets (`python scripts/sbs_sheet.py out.jpg --ours a b --ref r1 r2`), score each area out of 10 (colour day / golden, lighting, ink, textures, characters, depth, composition) plus a numbered fix list with frame numbers. Map each fix to the file owner and resume that owner's agent with SendMessage (keeps its context). Bridge scores: round 1 5/3/4/5/4/7/4/6 → round 2 5/4/5/6/4/7/6/6 → round 3 see notes.
-5. Contracts between owners live in exported constants (e.g. `NOINK` layer from ink.ts, `dofAt`/`FOREGROUND` from story.ts, `LIGHTS`/`LOOK` from lights.ts). Changing a contract means telling every owner that reads it.
+   Only edit your own files in your own sandbox and render stills with `SHORT_ENTRY=src/sandboxes/<n>/index.tsx node scripts/bridge-stills.mjs out/<name>/<n>/x_ <frames> 0.5`.
+3. **Merge** with `python scripts/bridge_merge.py [cam,world,mat,char,post]` (set `REMOTION_PROJECT` to your project root if it is not the current folder; it backs main up to `backup/bridge_<time>/`, copies owned files only). Then `npx tsc --noEmit` (filter to the project folder), then **re-sync every sandbox from main** (`cp -f src/videos/<name>/* src/videos/<name>_<n>/`) before the next round.
+4. **Verify** yourself with fresh eyes: side-by-side sheets (`python scripts/sbs_sheet.py out.jpg --ours a b --ref r1 r2`), view them, score each area out of 10 (colour day / golden, lighting, ink, textures, characters, depth, composition) plus a numbered fix list with frame numbers, and save it to `out/<name>/REPORT.md`. Map each fix to the file owner, fix only your owned files, re-render. Bridge scores: round 1 5/3/4/5/4/7/4/6 → round 2 5/4/5/6/4/7/6/6 → round 3 see notes.
+5. Contracts between owners live in exported constants (e.g. `NOINK` layer from ink.ts, `dofAt`/`FOREGROUND` from story.ts, `LIGHTS`/`LOOK` from lights.ts). Changing a contract means telling every owner that reads it (notes file first, then code).
 
 ## Gotchas
 - Kenney nature-kit materials are teal: recolour them by material name in build.ts.
 - Cameras end up inside houses: the sight-line culler in build.ts/world.ts removes anything blocking any camera ray.
 - Ink in the same merged effect pass as DOF gets overwritten. Ink must be its own pass before the blur.
 - Pixel-sized post parameters must scale with resolution: stills are at 0.5, the final at 1.333. R3F clamps dpr to ≥ 1, so `--scale 0.5` stills still render a 1080x1920 buffer.
-- **Disk:** every Remotion bundle copies `public/` (~1.3 GB) into `the temp folder\remotion-webpack-bundle-*` and never deletes it. 60+ GB filled the system drive during the bridge passes and a render died with ENOSPC. Always render with `export TEMP='<big drive>/remotion-tmp' TMP='<big drive>/remotion-tmp'` (bridge-stills.mjs sets it itself) and ask the user before deleting old bundle folders in the shared the temp folder (auto mode blocks the sweep). <big drive>/remotion-tmp fills too (~500 folders / 110 GB after the 4 bridge rounds): when a project is finished and nothing is rendering, delete its `remotion-webpack-bundle-*` and `puppeteer_dev_chrome_profile-*` folders there.
+- **Disk:** every Remotion bundle copies `public/` (~1.3 GB) into `the temp folder\remotion-webpack-bundle-*` and never deletes it. 60+ GB filled the system drive during the bridge passes and a render died with ENOSPC. Always render with `SHORT_TMP` (legacy alias `REMOTION_TMP`) pointing at a folder on a big drive, for example `export SHORT_TMP='<big drive>/remotion-tmp'` (bridge-stills.mjs sets TEMP/TMP from it itself) and ask the user before deleting old bundle folders in a shared temp folder. `<big drive>/remotion-tmp` fills too (~500 folders / 110 GB after the 4 bridge rounds): when a project is finished and nothing is rendering, delete its `remotion-webpack-bundle-*` and `puppeteer_dev_chrome_profile-*` folders there.
 - In JS strings write `"<big drive>/remotion-tmp"`, never `"<big drive>\remotion-tmp"` (`\r` becomes a carriage return).
 - Remotion writes a silent audio track: mux with `-map 0:v:0 -map 1:a:0`.
-- Sub-agents can't write report files in this harness: ask them for a ≤150-word final message and save it yourself to `out/<name>/<n>/REPORT.md`.
+- If you use subagents, have them return a short verdict (at most 150 words) and save the full report yourself to `out/<name>/<n>/REPORT.md`. The lead owns the notes files.
 - Scratch `.ts` files inside `out/` break `tsc`: name them `.txt`.
 - 2K renders run ~4 fps (≈10 min for 67 s). Stills at 0.5 take 3-8 s each after a ~40 s bundle.
 - Film grain at 2.5 % made the 2K file 910 MB instead of ~250 MB and will turn to mush on YouTube; the reference has none. Keep it off.
+
+## Environment variables
+
+| Var | Purpose | Legacy alias |
+|---|---|---|
+| `SHORT_ENTRY` | Entry point for stills renders (sandbox copies) | `BRIDGE_ENTRY` |
+| `SHORT_COMP` | Composition id for stills (default `BridgeShort`) | `BRIDGE_COMP` |
+| `SHORT_TMP` | Big-drive temp folder for Remotion bundles | `REMOTION_TMP` |
+| `CHROME_EXECUTABLE` | Browser exe for stills (default: Remotion detection, then common Chrome/Edge paths) | none |
+| `REMOTION_PROJECT` | Project root for `bridge_merge.py` (default: current folder) | none |
 
 ## Readability traps the verifier caught (check every new prop/shot for these)
 - **A swing drawn as one rope that disappears behind the kid reads as a HANGING.** Always two ropes to a wide plank

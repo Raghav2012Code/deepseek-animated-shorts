@@ -1,0 +1,16 @@
+{
+  // Example OpenCode config for the DeepSeek Animated Shorts skill.
+  // Merge the model block into your ~/.config/opencode/opencode.jsonc.
+  // The skill itself lives in ~/.config/opencode/skills/deepseek-animated-shorts/
+  // (or .opencode/skills/deepseek-animated-shorts/ inside a project).
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "deepseek-v4.1-flash": {
+          "settings": { "reasoningEffort": "high" }
+        }
+      }
+    }
+  }
+}

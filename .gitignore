@@ -1,0 +1,12 @@
+# Python caches
+__pycache__/
+*.pyc
+
+# Remotion build output and bundles
+node_modules/
+out/
+backup/
+
+# OS noise
+.DS_Store
+Thumbs.db
