@@ -12,7 +12,7 @@ Forked from `mromidev/claude-animated-shorts` and rebuilt for DeepSeek, not just
 
 - **Model:** `deepseek-v4.1-flash` (OpenCode id `opencode-go/deepseek-v4.1-flash`). Native multimodal MoE, up to 1M token context shared across prompt, history, images, tool results and reasoning.
 - **One agent does the whole loop.** The Claude original needed a separate verifier model. Here DeepSeek writes the code, renders stills, looks at the stills itself, scores them against the measured reports, fixes, and re-renders. No second model, no handoff.
-- **Reasoning effort matched to the phase.** Script and shot planning at effort 70, single file tweaks at 50 to 60, visual audit at 80, final QA at 100. Most of the accuracy gain is already there by effort 60 to 80, at under half the tokens of max. The full table is in `SKILL.md`.
+- **Reasoning effort matched to the phase.** Script and shot planning at **high**, single file tweaks at **medium**, visual audit at **high**, final QA at **max**. Most of the accuracy gain is already there before max, at a fraction of the tokens. The full table is in `SKILL.md`.
 - **1M context used on purpose.** Load the style bible and reports once, keep that prefix stable for cache hits, append scores to notes files instead of re-deriving them, and compact only near real pressure (around 80 percent used). DeepSeek retrieval holds deep into the window, so there is no reason to throw context away early.
 - **Numbers over eyes.** Visual judgement is good but not perfect, so every claim needs a measurement: fixed frame stills, side-by-side sheets, and a frame-by-frame QA pass on the final render. The skill enforces that loop.
 

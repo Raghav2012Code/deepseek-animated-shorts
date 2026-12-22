@@ -30,13 +30,13 @@ User rules that apply:
 
 This skill is written for one model and one working style. Do not run it like a generic chatbot task.
 
-- **Model:** `deepseek-v4.1-flash` (OpenCode id `opencode-go/deepseek-v4.1-flash`). 1M token context, native image input, controllable reasoning effort 1 to 100. Recommended sampling from DeepSeek is temperature 1.0, top_p 0.95. Do not fight the precision with sampling: the numeric tables in this file are the precision source. Set `reasoningEffort` in the model settings instead.
-- **Reasoning effort by phase** (most of the gain is front loaded, 60 to 80 recovers most of max effort at under half the tokens):
-  - Topic, facts, script, shot plan: **70**.
-  - World, character and post tweaks (single file, clear target numbers): **50 to 60**.
-  - Visual audit and final look match: **80**.
-  - Final QA sweep before export, and any bug that survives two fix rounds: **100**.
-  - Plain lookups (file reads, greps): do not burn deep reasoning, just act.
+- **Model:** `deepseek-v4.1-flash` (OpenCode id `opencode-go/deepseek-v4.1-flash`). 1M token context, native image input, named reasoning levels **low**, **medium**, **high**, **max**. Recommended sampling from DeepSeek is temperature 1.0, top_p 0.95. Do not fight the precision with sampling: the numeric tables in this file are the precision source. Set `reasoningEffort` in the model settings instead.
+- **Reasoning effort by phase** (most of the gain is front loaded, **high** recovers most of **max** at a fraction of the tokens):
+  - Topic, facts, script, shot plan: **high**.
+  - World, character and post tweaks (single file, clear target numbers): **medium**.
+  - Visual audit and final look match: **high**.
+  - Final QA sweep before export, and any bug that survives two fix rounds: **max**.
+  - Plain lookups (file reads, greps): **low**, just act.
 - **One agent, full loop.** You write code, render stills, view the stills yourself, score them against `references/reports/` and `references/frames/`, then fix. There is no separate verifier model and no handoff. Send yourself side-by-side sheets (1 to 3 images at a time) and write the verdict down as numbers before you touch code.
 - **Trust numbers over eyes.** DeepSeek visual judgement is strong but not frontier perfect, so every visual claim needs a measurement behind it: stills at fixed frames, side-by-sides with `templates/scripts/sbs_sheet.py`, and `templates/scripts/short_qa.py` on the final render (black, white, frozen, pop frames, loudness). If the sheet and the numbers disagree, believe the numbers and re-render.
 - **Context discipline (1M window, prefix cache).** Keep this file and the reports stable at the front of your working context. Append findings to notes files (`shorts/<name>/NOTES.md`, `out/<name>/REPORT.md`) instead of re-deriving them each turn. Do not delete or rewrite earlier conclusions to save space, that breaks prefix caching and the conclusions are cheap to keep. Suggest compaction only near real pressure (above roughly 80 percent used), never at an old 128K style threshold.
@@ -94,7 +94,7 @@ This skill is written for one model and one working style. Do not run it like a 
     - `npx remotion render src/index.ts <Comp> out/<name>/video.mp4 --codec h264 --crf 16 --scale 1.3333`
     - Mux with `-map 0:v:0 -map 1:a:0` (Remotion writes a silent audio track).
     - QA: `python templates/scripts/short_qa.py final.mp4 out/<name>/qa shots.json` checks every frame for black, white, frozen and pop frames, plus loudness and sheets. Generate `shots.json` with `templates/scripts/bridge_shots.py src/videos/<name>/story.ts out/<name>/shots.json`.
-    - Fix anything it finds, then run the deep audit at reasoning effort 100.
+    - Fix anything it finds, then run the deep audit at reasoning level **max**.
 11. **Deliver.** Hand the final mp4 to the user (path or file attachment, per your harness), update your notes file, and write the round scores in `out/<name>/REPORT.md`.
 
 ## Final look values (bridge after 4 verifier rounds; all in `templates/bridge/`)
