@@ -6,7 +6,7 @@ Make 55 to 70 second vertical shorts with 2D cartoon characters standing in a co
 
 Proven example: **The Bridge That Fell for a Song**, a 67 second short about the 1831 Broughton bridge and 74 soldiers who marched it down by walking in step.
 
-Forked from `mromidev/claude-animated-shorts` and rebuilt for DeepSeek, not just renamed. MIT licensed, see `LICENSE`.
+Forked from `mromidev/claude-animated-shorts` and rebuilt for DeepSeek, not just renamed. Licensed under MIT-NC (MIT + NO CLAUDE), see `LICENSE`.
 
 ## Built for DeepSeek V4.1 Flash 1214
 
@@ -129,4 +129,4 @@ Example, in bash: `export SHORT_TMP='D:/remotion-tmp'` before rendering. Old `BR
 
 ## Credits and license
 
-Forked from `mromidev/claude-animated-shorts` by Mr omi, rebranded and re-tailored for DeepSeek. Code and docs are MIT, see `LICENSE`. Keep the upstream notice if you redistribute.
+Forked from `mromidev/claude-animated-shorts` by Mr omi, rebranded and re-tailored for DeepSeek. This edition is licensed under MIT-NC (MIT + NO CLAUDE, `LicenseRef-MITNC-1.0`), see `LICENSE`. Copyright (c) 2026 Raghav Krishna. The upstream MIT notice is preserved in git history.
